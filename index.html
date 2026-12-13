@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>居家失智友善環境訪視評估</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --orange:#E8833A;--orange-dk:#C4661C;--orange-lt:#FDEEE0;--orange-md:#F7D2AE;
+  --ink:#35322E;--mute:#8B8580;--line:#E7E1D8;--bg:#FBF8F4;--card:#FFFFFF;
+  --green:#2E9E6B;--greenbg:#E6F5EE;--red:#D7503B;--redbg:#FBEBE7;--radius:12px;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px 70px}
+header.top{display:flex;align-items:center;gap:10px;padding:12px 14px;max-width:860px;margin:0 auto}
+header.top img{height:34px;width:auto}
+header.top .t{font-size:15px;font-weight:700;color:var(--orange-dk);line-height:1.2}
+header.top .s{font-size:11px;color:var(--mute)}
+button{font-family:inherit;cursor:pointer}
+.btn{border:none;border-radius:var(--radius);padding:13px 16px;font-size:15px;font-weight:600;background:var(--orange);color:#fff}
+.btn:active{transform:scale(.98)}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.block{display:block;width:100%}.btn:disabled{background:#E3DED6;color:#AEA89F}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label.fl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;background:var(--card);color:var(--ink);font-family:inherit}
+textarea{min-height:64px;resize:vertical}.row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;margin:3px 4px 0 0}
+.chip.on-ok{background:var(--green);border-color:var(--green);color:#fff}.chip.on-no{background:var(--ink);border-color:var(--ink);color:#fff}.chip.on-or{background:var(--orange);border-color:var(--orange);color:#fff}
+.cat{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;flex:none}
+.cat.A{background:#D7503B}.cat.B{background:var(--orange)}.cat.C{background:#5B8DB8}
+.steps{display:flex;gap:4px;flex-wrap:wrap;font-size:11px;margin:4px 0 2px}
+.steps span{padding:5px 9px;border-radius:999px;background:#EDE7DE;color:var(--mute);font-weight:600}
+.steps span.cur{background:var(--orange);color:#fff}.steps span.done{background:var(--orange-lt);color:var(--orange-dk)}
+.muted{color:var(--mute);font-size:13px}
+.item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:9px 0;background:var(--card)}
+.item .q{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.45}
+.sub{font-size:11px;color:var(--mute);margin:7px 0 2px;font-weight:600}
+.space-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.space-h h3{margin:0;font-size:17px}
+.badge{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:700}
+.badge.red{background:var(--redbg);color:var(--red)}.badge.green{background:var(--greenbg);color:var(--green)}.badge.amber{background:var(--orange-lt);color:var(--orange-dk)}
+.toggle{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin:2px 0}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photos .ph{position:relative;width:76px;height:76px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.photos .ph img{width:100%;height:100%;object-fit:cover}
+.photos .ph button{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:999px;width:20px;height:20px;font-size:12px;line-height:1}
+.addph{width:76px;height:76px;border:1.5px dashed var(--orange-md);border-radius:9px;background:var(--orange-lt);color:var(--orange-dk);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.caselist .ci{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:9px 0}
+.caselist .ci:active{background:var(--orange-lt)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--orange-lt);color:var(--orange-dk);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+.ci .nm{font-weight:700;font-size:15px}.ci .mt{font-size:12px;color:var(--mute);margin-top:2px}
+.banner{border-radius:12px;padding:11px 13px;font-size:13px;margin:10px 0;line-height:1.5}
+.banner.warn{background:var(--orange-lt);color:var(--orange-dk);border:1px solid var(--orange-md)}
+.banner.info{background:var(--greenbg);color:#1f6e4a}
+.rep h3{font-size:16px;margin:16px 0 6px;color:var(--orange-dk)}
+.rep .f{display:flex;gap:8px;margin:9px 0}
+.rep .n{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.advice{background:var(--orange-lt);border-radius:8px;padding:6px 9px;margin-top:4px;font-size:12.5px;color:var(--orange-dk);line-height:1.5}
+.edu{background:var(--greenbg);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.6;color:#245c42}
+.edu b{color:#184a34}
+.sticky{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--bg) 24%);padding:12px 0 6px;display:flex;gap:10px}.sticky .btn{flex:1}
+.kv{font-size:13px;margin:3px 0}.kv b{color:var(--mute);font-weight:600}
+hr.sep{border:none;border-top:1px solid var(--line);margin:14px 0}
+.equip{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:7px 0}.equip .en{font-size:13.5px;font-weight:600}
+.hidden{display:none!important}
+#printRoot{position:absolute;left:-9999px;top:0;width:760px;background:#fff;color:#000;padding:24px}
+@media print{body>*{display:none!important}#printRoot{display:block!important;position:static;left:0;width:auto;padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="盤古銀髮">
+  <div><div class="t">居家失智友善環境訪視評估</div><div class="s">居家訪視員到宅評估工具 · 個案雲端建檔</div></div>
+</header>
+<div class="wrap" id="app"><div class="card"><div class="muted">載入中…</div></div></div>
+<div id="printRoot"></div>
+
+<script>
+// ═════════════ 設定（請填入你的 Supabase） ═════════════
+const SUPA = {
+  url: "https://wwceobzqootujfodzfrx.supabase.co",
+  anonKey: "sb_publishable_Yx9Rb-UFapCHWA6qFbVXNg_4v7rt0EW",
+  table: "cases"
+};
+const ACCESS_CODE = "";  // 選填：通行碼（已改用帳號登入，可留空）
+const REQUIRE_LOGIN = true;  // 需以 Supabase 帳號登入才能使用（保護個案個資，建議開啟）
+
+// ═════════════ 題庫（依「居家失智友善環境檢視表 115 年版」） ═════════════
+const SPACES = [
+ {key:"living", name:"客廳（含其它生活空間）", short:"客廳", optional:false, items:[
+   ["A1","出入口門檻高低落差，有明顯區隔辨識"],["A2","桌椅顏色明顯不反光，與周遭牆壁、地板顏色成對比"],
+   ["A3","室內光線充足（沒有陰影、不會刺眼）"],["A4","使用開放式櫥櫃，易見內部擺設"],
+   ["A5","有放置個人及親友照片或喜愛的作品、家具"],["A6","有時鐘及日曆"],
+   ["A7","行走動線無電線、無雜物"],["A8","玄關透明玻璃大門／透明玻璃窗戶已加標示（或無透明玻璃）"],
+   ["A9","沒有不必要的噪音刺激"],["C1","坐椅有扶手、椅子高度適合使用者、坐姿起身時有穩固支撐物"],
+   ["C2","尖銳角有防護套（桌子／椅子）"],
+ ]},
+ {key:"bedroom", name:"臥室", short:"臥室", optional:false, items:[
+   ["A1","有小夜燈"],["A2","有放置個人及親友照片或喜愛的作品、家具"],["A3","能辨識電燈開關／插座"],
+   ["A4","能操作電燈開關／插座"],["A5","能辨識鏡中人（若無法辨識，建議將鏡子用布遮蓋）"],
+   ["B1","能辨識窗簾圖案及顏色（若無法辨識，建議更換成素面不反光布料）"],["B2","有放置個人物品的處所"],
+   ["B3","開關及插座高度方便操作"],["B4","地板、牆壁及門的顏色有成對比"],["C1","床側有裝設扶手或有穩固的物體可撐扶"],
+ ]},
+ {key:"bathroom", name:"浴室、廁所", short:"浴廁", optional:false, items:[
+   ["C1","有加裝扶手（馬桶側／沐浴區／面盆）"],["A1","馬桶側扶手顏色明顯，與牆壁成對比"],
+   ["A2","能辨識門把與門框（若無法辨識，建議用不同顏色）"],["A3","能找到廁所（若無法找到，建議圖示標示）"],
+   ["B1","能辨識馬桶、牆壁、地板（若無法辨識，建議更換馬桶坐墊顏色）"],["B2","可自行開／關水龍頭"],
+   ["C2","浴室地板乾燥"],["C3","浴室地板有防滑"],["C4","浴室出入口有防滑"],["C5","沐浴時坐穩固的洗澡椅"],
+ ]},
+ {key:"kitchen", name:"廚房", short:"廚房", optional:true, items:[
+   ["A1","尖銳、危險器具（菜刀、水果刀、剪刀等）放於有安全鎖的櫥櫃或不裸露處"],["B1","能辨識櫥櫃內部物品且正確拿取"],
+   ["B2","瓦斯爐有定時關火安全裝置"],["B3","使用個案慣用的水壺、餐具等"],["B4","有裝置煙霧偵測器"],
+ ]},
+ {key:"public", name:"其它公共區域（樓梯、走廊、騎樓）", short:"公共", optional:true, items:[
+   ["A1","樓梯間／走道照明且亮度足夠"],["A2","可辨識每一階梯的邊緣"],["A3","可辨識走廊、大廳、電梯等地方"],
+   ["C1","階梯表面有防滑裝置"],["B1","樓梯上、樓梯間沒有堆積雜物"],["C2","樓梯有裝設穩固的扶手"],["C3","騎樓有防滑"],
+ ]},
+];
+const SPACE_NAME={},SPACE_SHORT={};SPACES.forEach(s=>{SPACE_NAME[s.key]=s.name;SPACE_SHORT[s.key]=s.short;});
+const EQUIP=["止滑貼條","感應小夜燈（插頭式／磁貼式）","指示圖牌（壓克力 A4）","相框","電子時鐘","日曆","電線壓條（含安裝）","玻璃霧面貼","有扶手安全座椅","尖銳角防護套","開關顯示螢光貼","窗簾（丈量）","床側扶手（U型／有腳）","浴廁扶手（馬桶側／沐浴區／面盆）","其他扶手（走廊／門邊／階梯）","馬桶座墊（對比色）","防滑貼片","止滑珪藻土踏墊","巧拼防撞貼","樓梯／牆角防撞邊條","沐浴椅","瓦斯定時安全開關","吸頂式感應燈","樓梯雙彩止滑條","門檻三角斜板"];
+
+// ═════════════ 衛教・改善建議（每項不符合時顯示） ═════════════
+const ADVICE={
+ "living/A1":"門檻高低差是跌倒主因。可剷平或加裝三角斜板，並以對比色膠條標示，提醒注意腳步。",
+ "living/A2":"失智長輩對邊界辨識力下降。桌椅選與地板、牆面對比且不反光的顏色，較易看清、減少碰撞。",
+ "living/A3":"長輩所需照度較高。補足均勻照明、避免陰影與眩光，有助定向與安全行走。",
+ "living/A4":"看得見內容物能降低遍尋的焦慮。改開放式櫥櫃，或加透明門、圖文標示。",
+ "living/A5":"熟悉的照片與物件能安定情緒、促進回憶，建議擺放於顯眼處。",
+ "living/A6":"擺放大字時鐘與日曆，協助時間定向，減少日夜混淆。",
+ "living/A7":"清除電線與雜物、保持主動線淨空，是最省錢又有效的防跌措施。",
+ "living/A8":"大片透明玻璃易誤撞。貼霧面貼或在視線高度加標示提醒。",
+ "living/A9":"減少不必要或相互競爭的噪音，可降低長輩的躁動與混亂。",
+ "living/C1":"選有扶手、高度適中的座椅，起身時有穩固支撐可明顯降低跌倒。",
+ "living/C2":"家具尖角加裝防護套，避免碰撞受傷。",
+ "bedroom/A1":"床到廁所的動線裝感應夜燈，可大幅降低夜間起身跌倒。",
+ "bedroom/A2":"擺放熟悉的照片與物件，有助安定情緒與入睡。",
+ "bedroom/A3":"開關、插座加螢光貼或對比色標示，夜間較好辨識。",
+ "bedroom/A4":"改用翹板式開關、調整至順手高度，較易操作。",
+ "bedroom/A5":"若長輩認不得鏡中自己而不安，可用布遮蓋鏡面。",
+ "bedroom/B1":"大膽圖案易造成錯覺。改素面不反光布料，黃昏可遮光以減少混亂。",
+ "bedroom/B2":"個人物品固定收納位置，減少遍尋與焦慮。",
+ "bedroom/B3":"將開關、插座調整至方便操作的高度。",
+ "bedroom/B4":"地板、牆、門做顏色對比，較易辨識空間邊界。",
+ "bedroom/C1":"床邊加裝扶手或穩固可撐扶物，上下床更安全。",
+ "bathroom/C1":"馬桶側、沐浴區、面盆加裝扶手，是降低浴廁跌倒最關鍵的改善。",
+ "bathroom/A1":"扶手選與牆面對比的顏色，較易被看見、也較願意使用。",
+ "bathroom/A2":"門把、門框用不同顏色凸顯，幫助辨識與進出。",
+ "bathroom/A3":"在動線上貼廁所圖示指引，減少來不及如廁的情形。",
+ "bathroom/B1":"馬桶、牆、地難以分辨時，更換對比色馬桶座墊協助辨識。",
+ "bathroom/B2":"選用好操作的把手式水龍頭。",
+ "bathroom/C2":"做好乾濕分離與排水，保持地面乾燥。",
+ "bathroom/C3":"濕區做防滑處理或鋪固定式防滑墊。",
+ "bathroom/C4":"浴室出入口加防滑，避免進出時滑倒。",
+ "bathroom/C5":"備穩固的洗澡椅，避免久站不穩而跌倒。",
+ "kitchen/A1":"刀具等危險器具收於有安全鎖的櫥櫃或不裸露處，避免誤用受傷。",
+ "kitchen/B1":"改開放式或加標示，較易正確拿取、減少困惑。",
+ "kitchen/B2":"加裝瓦斯定時關火裝置或改用 IH 爐，防止忘記關火釀災。",
+ "kitchen/B3":"沿用長輩慣用的水壺、餐具，降低操作困惑。",
+ "kitchen/B4":"裝設可運作的煙霧偵測器，火災能及早警示。",
+ "public/A1":"補足樓梯間與走道照明，亮度足夠才看得清。",
+ "public/A2":"每一階梯邊緣貼對比色止滑條，看清每一階。",
+ "public/A3":"走廊、電梯等加方向圖文標示，減少迷路。",
+ "public/C1":"階梯表面加防滑裝置。",
+ "public/B1":"樓梯與樓梯間保持淨空，避免絆倒。",
+ "public/C2":"樓梯兩側裝穩固扶手。",
+ "public/C3":"騎樓與室外通道做防滑處理。",
+};
+const EDU=[
+ "跌倒是長輩居家最常見的傷害，<b>浴廁與夜間動線</b>是高風險區，建議優先處理。",
+ "失智長輩對<b>對比、照明與熟悉感</b>特別敏感：高對比的家具與潔具、充足不眩光的照明、熟悉的物件，能降低混亂與焦慮。",
+ "改善可從<b>免費、馬上能做</b>的開始：清走道電線雜物、加裝感應夜燈、貼對比色與止滑條，成本低、見效快。",
+ "需工班或輔具的項目（扶手、防滑施工、門檻剷平、瓦斯定時裝置）可撥 <b>1966</b> 洽各縣市照管中心，評估長照 3.0 補助。",
+];
+
+// ═════════════ 狀態 ═════════════
+let sb=null, ready=false, cases=[], C=null, step=0, session=null, user=null;
+const STEPS=["基本資料","困難與需求","環境檢視","改造與建議","評估報告"];
+const app=document.getElementById("app");
+function todayROC(){const d=new Date();return(d.getFullYear()-1911)+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function remember(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function recall(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function configured(){return SUPA.url.indexOf("YOUR")<0 && SUPA.anonKey.indexOf("YOUR")<0;}
+
+function blankCase(){const a={};SPACES.forEach(s=>s.items.forEach(([lab])=>{a[s.key+"/"+lab]={comply:"",need:"",fund:"",note:""}}));
+ return{id:uid(),name:"",age:"",sex:"",source:"",contactPerson:"",contactPhone:"",relation:"",cdr:"",household:"",
+ housingType:"",housingFloor:"",ownership:"",address:"",
+ ev_fall:"",ev_fall_r:[],ev_fall_o:"",ev_toilet:"",ev_toilet_r:[],ev_bpsd:"",ev_bpsd_d:"",ev_kitchen:"",ev_kitchen_r:[],ev_other:"",
+ spaceSkip:{kitchen:false,public:false},assess:a,photos:{},
+ reconstruct:{living:"",bedroom:"",bathroom:"",kitchen:"",public:""},equip:{},comprehensive:"",familySignNote:"",
+ assessor:recall("assessor"),visitDate:todayROC(),serial:"",reportText:"",
+ createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),status:"draft"};}
+
+// ═════════════ Supabase 資料層 ═════════════
+function initSupa(){ if(configured() && window.supabase){ try{sb=window.supabase.createClient(SUPA.url,SUPA.anonKey);return true;}catch(e){} } return false; }
+async function loadCases(){ if(!sb)return;
+ const {data,error}=await sb.from(SUPA.table).select("id,name,assessor,visit_date,status,updated_at").order("updated_at",{ascending:false}).limit(1000);
+ if(!error&&data)cases=data; }
+async function saveCase(){
+ C.updatedAt=new Date().toISOString(); C.reportText=buildReportText(C); remember("assessor",C.assessor||"");
+ if(!sb){alert("尚未連線雲端（Supabase 未設定）。報告仍可複製與列印。");return false;}
+ const row={id:C.id,name:C.name||"",assessor:C.assessor||"",visit_date:C.visitDate||"",status:C.status||"draft",updated_at:C.updatedAt,data:C};
+ const {error}=await sb.from(SUPA.table).upsert(row);
+ if(error){alert("儲存失敗："+error.message);return false;}
+ await loadCases(); return true;
+}
+async function openCase(id){ if(!sb)return;
+ const {data,error}=await sb.from(SUPA.table).select("data").eq("id",id).single();
+ if(error||!data){alert("讀取失敗");return;}
+ C=data.data; if(!C.photos)C.photos={}; step=0; scrollTop(); render();
+}
+async function deleteCase(id){ if(!sb)return; if(!confirm("確定刪除此個案？此動作無法復原。"))return;
+ const {error}=await sb.from(SUPA.table).delete().eq("id",id);
+ if(error){alert("刪除失敗："+error.message);return;}
+ await loadCases(); render();
+}
+
+// ═════════════ 照片壓縮 ═════════════
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,M=900;if(w>h&&w>M){h=h*M/w;w=M}else if(h>M){w=w*M/h;h=M}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);res(cv.toDataURL("image/jpeg",0.5));};img.onerror=()=>res(null);img.src=fr.result;};fr.onerror=()=>res(null);fr.readAsDataURL(file);});}
+
+// ═════════════ 報告 ═════════════
+function findingsOf(c){const out=[];SPACES.forEach(s=>{if(s.optional&&c.spaceSkip&&c.spaceSkip[s.key])return;s.items.forEach(([lab,txt])=>{const a=(c.assess||{})[s.key+"/"+lab];if(a&&a.comply==="不符合")out.push({space:s.key,cat:lab[0],lab,txt,need:a.need==="有需求",fund:a.fund,note:a.note,key:s.key+"/"+lab});});});const r={A:0,C:1,B:2};out.sort((x,y)=>(y.need-x.need)||(r[x.cat]-r[y.cat]));return out;}
+function countFindings(c){let n=0;SPACES.forEach(s=>{if(s.optional&&c.spaceSkip&&c.spaceSkip[s.key])return;s.items.forEach(([lab])=>{const a=c.assess&&c.assess[s.key+"/"+lab];if(a&&a.comply==="不符合")n++;});});return n;}
+function buildReportText(c){const L=[];L.push("居家失智友善環境訪視評估報告");
+ L.push("個案："+(c.name||"—")+"　評估日期："+c.visitDate+"　檢視員："+(c.assessor||"—"));
+ const hs=[c.housingType,c.housingFloor?("("+c.housingFloor+"樓)"):"",c.ownership].filter(Boolean).join(" ");
+ L.push("基本：性別 "+(c.sex||"—")+"／年齡 "+(c.age||"—")+"／CDR "+(c.cdr||"—")+"／"+hs);
+ if(c.address)L.push("地址："+c.address);L.push("");
+ L.push("【過去半年困難與需求】");const ev=[];
+ if(c.ev_fall==="是")ev.push("曾跌倒："+((c.ev_fall_r||[]).concat(c.ev_fall_o?["其他:"+c.ev_fall_o]:[]).join("、")||"是"));
+ if(c.ev_toilet==="是")ev.push("來不及上廁所："+((c.ev_toilet_r||[]).join("、")||"是"));
+ if(c.ev_bpsd==="是")ev.push("BPSD（含黃昏症候群）："+(c.ev_bpsd_d||"是"));
+ if(c.ev_kitchen==="是")ev.push("廚房不安全事件："+((c.ev_kitchen_r||[]).join("、")||"是"));
+ if(c.ev_other)ev.push("其他："+c.ev_other);
+ if(!ev.length)L.push("· 無特別記錄");else ev.forEach(x=>L.push("· "+x));L.push("");
+ L.push("【環境檢視—待改善項目與改善建議】（A 最優先；C 建議轉介長照3.0輔具評估）");
+ const f=findingsOf(c);if(!f.length)L.push("· 各空間均符合，無待改善項目。");
+ SPACES.forEach(s=>{if(s.optional&&c.spaceSkip&&c.spaceSkip[s.key])return;const items=f.filter(x=>x.space===s.key);if(!items.length)return;L.push("〔"+s.name+"〕");
+   items.forEach(x=>{const tags=[];if(x.need)tags.push("有需求");if(x.fund==="經費不足")tags.push("經費不足");if(x.cat==="C")tags.push("建議轉介長照3.0輔具評估");
+     L.push("  ["+x.cat+"] "+x.lab+" "+x.txt+(tags.length?"（"+tags.join("、")+"）":""));
+     if(ADVICE[x.key])L.push("     ↳ 建議："+ADVICE[x.key]);
+     if(x.note)L.push("     ↳ 現場說明："+x.note);});});
+ L.push("");const rc=Object.keys(c.reconstruct||{}).filter(k=>c.reconstruct[k]);
+ if(rc.length){L.push("【改造事項（題型代號）】");rc.forEach(k=>L.push("· "+SPACE_NAME[k]+"："+c.reconstruct[k]));L.push("");}
+ const eq=Object.keys(c.equip||{}).filter(i=>c.equip[i]&&c.equip[i].on);
+ if(eq.length){L.push("【建議改造器材】");eq.forEach(i=>{const e=c.equip[i];L.push("· "+EQUIP[i]+(e.qty?("　x"+e.qty):"")+(e.note?("　"+e.note):""))});L.push("");}
+ if(c.comprehensive){L.push("【綜合建議（有需求但無法改造事項）】");L.push(c.comprehensive);L.push("");}
+ L.push("【居家安全衛教提醒】");EDU.forEach(e=>L.push("· "+e.replace(/<\/?b>/g,"")));L.push("");
+ L.push("【資源連結】各縣市長期照顧管理中心（撥 1966）／長照特約輔具・無障礙改善廠商（可代償墊付）／職能治療所。補助與輔具以照管中心核定為準。");
+ return L.join("\n");}
+
+// ═════════════ 畫面 ═════════════
+function render(){ if(!ready)return;
+ if(sb && REQUIRE_LOGIN && !user){renderLogin();return;}
+ if(ACCESS_CODE && recall("ac")!==ACCESS_CODE){renderGate();return;}
+ if(C===null)renderList();else renderForm(); }
+function renderLogin(){app.innerHTML='<div class="card"><div style="font-weight:700;font-size:16px;margin-bottom:4px">訪視員登入</div><div class="muted" style="margin-bottom:10px">請以主辦單位配發的帳號登入後使用。</div>'
+ +'<label class="fl">Email</label><input type="text" id="lg_email" autocomplete="username">'
+ +'<label class="fl">密碼</label><input type="password" id="lg_pw" autocomplete="current-password">'
+ +'<button class="btn block" style="margin-top:12px" onclick="doLogin()">登入</button>'
+ +'<div id="lgm" class="muted" style="margin-top:8px;color:var(--red)"></div></div>';}
+async function doLogin(){const em=(document.getElementById("lg_email").value||"").trim(),pw=document.getElementById("lg_pw").value||"";
+ if(!em||!pw){lgmsg("請輸入 Email 與密碼。");return;}lgmsg("登入中…");
+ const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+ if(error){lgmsg("登入失敗："+error.message);return;} /* onAuthStateChange 會自動重繪 */ }
+function lgmsg(t){const m=document.getElementById("lgm");if(m)m.textContent=t;}
+async function doLogout(){if(sb)await sb.auth.signOut();user=null;session=null;C=null;cases=[];render();}
+function scrollTop(){try{window.scrollTo(0,0)}catch(e){}}
+function renderGate(){app.innerHTML='<div class="card"><label class="fl">請輸入通行碼</label><input type="password" id="ac"><button class="btn block" style="margin-top:10px" onclick="tryGate()">進入</button><div id="gm" class="muted" style="margin-top:8px"></div></div>';}
+function tryGate(){const v=document.getElementById("ac").value;if(v===ACCESS_CODE){remember("ac",v);render();}else document.getElementById("gm").textContent="通行碼錯誤。";}
+
+function supaBanner(){ if(sb)return'<div class="banner info">已連線雲端資料庫，個案將即時建檔並可查詢。</div>';
+ if(!configured())return'<div class="banner warn"><b>尚未設定雲端（Supabase）。</b>請在檔案最上方 SUPA 填入 Project URL 與 anon key。未設定時仍可填寫、複製與列印報告，但無法建檔與匯出。</div>';
+ return'<div class="banner warn">雲端連線初始化失敗，請確認 Supabase 設定與資料表。</div>';}
+
+function renderList(){let h=supaBanner();
+ if(user)h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin:0 2px 2px"><span>登入：'+esc(user.email||"")+'</span><a onclick="doLogout()" style="color:var(--orange-dk);font-weight:600;cursor:pointer">登出</a></div>';
+ h+='<div class="card"><button class="btn block" onclick="startNew()">＋ 新增居家評估</button>'
+   +'<button class="btn sec block" style="margin-top:10px" onclick="exportExcel()">⤓ 匯出全部個案（Excel）</button></div>';
+ h+='<div style="display:flex;align-items:center;gap:8px;margin:14px 2px 6px"><div style="font-weight:700;font-size:16px">個案清單</div><div class="muted">共 '+cases.length+' 筆</div></div>';
+ h+='<input type="text" id="q" placeholder="搜尋姓名、檢視員…" oninput="renderList._f=this.value;drawCases()" value="'+esc(renderList._f||"")+'">';
+ h+='<div class="caselist" id="clist"></div>';app.innerHTML=h;drawCases();}
+function drawCases(){const q=(renderList._f||"").trim();const box=document.getElementById("clist");if(!box)return;
+ let list=cases.slice();if(q)list=list.filter(c=>((c.name||"")+(c.assessor||"")).indexOf(q)>=0);
+ if(!list.length){box.innerHTML='<div class="muted" style="padding:14px 2px">'+(cases.length?"查無符合個案。":"尚無個案，點上方「新增居家評估」開始。")+'</div>';return;}
+ box.innerHTML=list.map(c=>{const st=c.status==="done"?'<span class="badge green">已完成</span>':'<span class="badge amber">草稿</span>';
+   return '<div class="ci" onclick="openCase(\''+c.id+'\')"><div class="avatar">'+esc((c.name||"案").slice(0,1))+'</div>'
+   +'<div style="flex:1;min-width:0"><div class="nm">'+esc(c.name||"（未填姓名）")+'</div><div class="mt">'+esc(c.visit_date||"")+'　檢視員 '+esc(c.assessor||"—")+'</div></div>'+st+'</div>';}).join("");}
+
+function startNew(){C=blankCase();if(!C.assessor&&user)C.assessor=user.email||"";step=0;scrollTop();render();}
+function backToList(){C=null;scrollTop();loadCases().then(render);}
+function stepsBar(){return'<div class="steps">'+STEPS.map((s,i)=>'<span class="'+(i===step?"cur":(i<step?"done":""))+'" onclick="goStep('+i+')">'+(i+1)+". "+s+'</span>').join("")+'</div>';}
+function goStep(i){saveForm();step=i;scrollTop();renderForm();}
+function renderForm(){let h='<div style="display:flex;align-items:center;gap:10px;margin:6px 0 2px"><button class="btn sec" style="padding:8px 12px" onclick="backToList()">← 清單</button><div style="font-weight:700">'+(C.name?esc(C.name):"新個案")+'</div>';
+ if(sb&&cases.find(x=>x.id===C.id))h+='<button class="btn sec" style="padding:8px 12px;margin-left:auto;color:var(--red)" onclick="deleteCase(\''+C.id+'\')">刪除</button>';
+ h+='</div>'+stepsBar()+'<div id="stepbox"></div>';app.innerHTML=h;renderStep();}
+function renderStep(){const b=document.getElementById("stepbox");b.innerHTML=step===0?stepBasic():step===1?stepEvents():step===2?stepAssess():step===3?stepPlan():stepReport();if(step===2)bindAssess();}
+
+function stepBasic(){const g=k=>esc(C[k]);return'<div class="card">'
+ +'<label class="fl">個案姓名</label><input type="text" id="f_name" value="'+g("name")+'">'
+ +'<div class="row2"><div><label class="fl">年齡</label><input type="number" id="f_age" value="'+g("age")+'"></div><div><label class="fl">性別</label><select id="f_sex">'+opt(["","男","女"],C.sex)+'</select></div></div>'
+ +'<label class="fl">個案來源</label><input type="text" id="f_source" value="'+g("source")+'">'
+ +'<div class="row2"><div><label class="fl">聯絡人</label><input type="text" id="f_contactPerson" value="'+g("contactPerson")+'"></div><div><label class="fl">與個案關係</label><input type="text" id="f_relation" value="'+g("relation")+'"></div></div>'
+ +'<label class="fl">聯絡電話</label><input type="tel" id="f_contactPhone" value="'+g("contactPhone")+'">'
+ +'<div class="row2"><div><label class="fl">失智程度 CDR（分）</label><input type="text" id="f_cdr" value="'+g("cdr")+'"></div><div><label class="fl">戶別</label><input type="text" id="f_household" value="'+g("household")+'"></div></div>'
+ +'<label class="fl">居住環境特性</label><div class="row2"><select id="f_housingType">'+opt(["","平房","透天厝","公寓","大廈"],C.housingType)+'</select><input type="text" id="f_housingFloor" placeholder="樓層" value="'+g("housingFloor")+'"></div>'
+ +'<label class="fl">住屋所有權</label><select id="f_ownership">'+opt(["","自宅","租屋"],C.ownership)+'</select>'
+ +'<label class="fl">居住地址</label><input type="text" id="f_address" value="'+g("address")+'">'
+ +'<hr class="sep"><div class="row2"><div><label class="fl">檢視員</label><input type="text" id="f_assessor" value="'+g("assessor")+'"></div><div><label class="fl">評估日期（民國）</label><input type="text" id="f_visitDate" value="'+g("visitDate")+'"></div></div>'
+ +'<label class="fl">編號</label><input type="text" id="f_serial" value="'+g("serial")+'"></div>'+navBtns();}
+function opt(a,v){return a.map(o=>'<option'+(o===v?" selected":"")+'>'+o+'</option>').join("");}
+
+function stepEvents(){const yn=k=>'<div class="sub">是否發生？</div>'+chip(k,"是","on-or")+chip(k,"否","on-no");
+ return'<div class="card"><div class="muted" style="margin-bottom:4px">狀況了解：過去半年在家裡</div>'
+ +'<div class="item"><div class="q">1. 是否跌倒</div>'+yn("ev_fall")+'<div class="'+(C.ev_fall==="是"?"":"hidden")+'"><div class="sub">原因（可複選）</div>'+multi("ev_fall_r",["浴廁門檻絆倒","出入口門檻絆倒","浴廁滑倒沒有扶手","上下床起身無力","上下床起身無扶手"])+'<input type="text" id="f_ev_fall_o" placeholder="其他原因" value="'+esc(C.ev_fall_o)+'" style="margin-top:6px"></div></div>'
+ +'<div class="item"><div class="q">2. 是否來不及上廁所</div>'+yn("ev_toilet")+'<div class="'+(C.ev_toilet==="是"?"":"hidden")+'"><div class="sub">原因（可複選）</div>'+multi("ev_toilet_r",["空間辨識","疾病因素"])+'</div></div>'
+ +'<div class="item"><div class="q">3. 是否有 BPSD（含黃昏症候群）</div>'+yn("ev_bpsd")+'<div class="'+(C.ev_bpsd==="是"?"":"hidden")+'"><div class="sub">發生情況</div><input type="text" id="f_ev_bpsd_d" value="'+esc(C.ev_bpsd_d)+'"></div></div>'
+ +'<div class="item"><div class="q">4. 是否發生廚房不安全事件</div>'+yn("ev_kitchen")+'<div class="'+(C.ev_kitchen==="是"?"":"hidden")+'"><div class="sub">事件（可複選）</div>'+multi("ev_kitchen_r",["忘記關瓦斯","燙傷","拿刀具傷人"])+'</div></div>'
+ +'<label class="fl">5. 其他</label><textarea id="f_ev_other">'+esc(C.ev_other)+'</textarea></div>'+navBtns();}
+function chip(f,v,cls){return'<span class="chip '+(C[f]===v?cls:"")+'" onclick="pick(\''+f+'\',\''+v+'\')">'+v+'</span>';}
+function pick(f,v){C[f]=(C[f]===v?"":v);renderStep();}
+function multi(f,opts){return opts.map(o=>'<span class="chip '+((C[f]||[]).indexOf(o)>=0?"on-or":"")+'" onclick="toggleM(\''+f+'\',\''+o.replace(/'/g,"\\'")+'\')">'+o+'</span>').join("");}
+function toggleM(f,o){const a=C[f]||[];const i=a.indexOf(o);if(i>=0)a.splice(i,1);else a.push(o);C[f]=a;renderStep();}
+
+function stepAssess(){let h='<div class="muted" style="margin:2px 0 6px">逐項勾選：是否符合、個案/家屬需求、經費，可加註替代方式；並可拍照存證。</div>';
+ SPACES.forEach(s=>{const skip=s.optional&&C.spaceSkip[s.key];
+  h+='<div class="card"><div class="space-h"><h3>'+esc(s.name)+'</h3>'+(s.optional?'<label class="toggle"><input type="checkbox" '+(skip?"checked":"")+' onchange="toggleSkip(\''+s.key+'\',this.checked)"> 無使用</label>':'')+'</div>';
+  if(!skip){s.items.forEach(([lab,txt])=>{const id=s.key+"/"+lab,a=C.assess[id];
+    h+='<div class="item"><div class="q"><span class="cat '+lab[0]+'">'+lab[0]+'</span><span>'+lab+". "+esc(txt)+'</span></div>'
+     +'<div class="sub">是否符合</div>'+ab(id,"comply","符合","on-ok")+ab(id,"comply","不符合","on-no")
+     +'<div class="sub">個案／家屬需求</div>'+ab(id,"need","有需求","on-or")+ab(id,"need","無需求","on-no")
+     +'<div class="sub">有需改造・經費</div>'+ab(id,"fund","經費足夠","on-ok")+ab(id,"fund","經費不足","on-no")
+     +'<input type="text" placeholder="替代方式或說明（選填）" value="'+esc(a.note)+'" oninput="C.assess[\''+id+'\'].note=this.value"></div>';});
+   h+=photoBlock(s.key);}
+  h+='</div>';});return h+navBtns();}
+function ab(id,k,v,cls){return'<span class="chip '+(C.assess[id][k]===v?cls:"")+'" data-id="'+id+'" data-k="'+k+'" data-v="'+v+'">'+v+'</span>';}
+function bindAssess(){document.querySelectorAll('.chip[data-id]').forEach(el=>{el.onclick=()=>{const id=el.dataset.id,k=el.dataset.k,v=el.dataset.v,a=C.assess[id];a[k]=(a[k]===v?"":v);
+  document.querySelectorAll('.chip[data-id="'+id+'"][data-k="'+k+'"]').forEach(c=>{const on=a[k]===c.dataset.v;c.className="chip"+(on?(" "+(c.dataset.v==="符合"||c.dataset.v==="經費足夠"?"on-ok":(c.dataset.v==="不符合"||c.dataset.v==="經費不足"?"on-no":"on-or"))):"");});};});}
+function toggleSkip(k,v){saveForm();C.spaceSkip[k]=v;renderStep();}
+function photoBlock(key){const arr=C.photos[key]||[];let h='<div class="sub">現場照片（最多 4 張）</div><div class="photos" id="ph_'+key+'">';
+ arr.forEach((d,i)=>{h+='<div class="ph"><img src="'+d+'"><button onclick="rmPhoto(\''+key+'\','+i+')">✕</button></div>';});
+ if(arr.length<4)h+='<label class="addph">＋ 拍照/選擇<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPhoto(\''+key+'\',this)"></label>';
+ return h+'</div>';}
+async function addPhoto(key,inp){const f=inp.files&&inp.files[0];if(!f)return;const d=await compress(f);if(!d)return;(C.photos[key]=C.photos[key]||[]).push(d);const box=document.getElementById("ph_"+key);if(box)box.outerHTML=photoBlock(key);}
+function rmPhoto(key,i){C.photos[key].splice(i,1);const box=document.getElementById("ph_"+key);if(box)box.outerHTML=photoBlock(key);}
+
+function stepPlan(){let h='<div class="card"><div style="font-weight:700;margin-bottom:4px">改造事項（填寫題型代號，例：A1、C2）</div>';
+ SPACES.forEach(s=>{h+='<label class="fl">'+esc(s.name)+'</label><input type="text" id="rc_'+s.key+'" value="'+esc(C.reconstruct[s.key]||"")+'" placeholder="例：A1、A7、C1">';});h+='</div>';
+ h+='<div class="card"><div style="font-weight:700;margin-bottom:6px">建議改造器材</div><div class="muted" style="margin-bottom:6px">勾選需要的器材，可填數量與位置。</div>';
+ EQUIP.forEach((name,i)=>{const e=C.equip[i]||{};h+='<div class="equip"><label class="toggle"><input type="checkbox" '+(e.on?"checked":"")+' onchange="equipOn('+i+',this.checked)"> <span class="en">'+esc(name)+'</span></label><div class="row2 '+(e.on?"":"hidden")+'" id="eq_'+i+'" style="margin-top:6px"><input type="number" placeholder="數量" value="'+esc(e.qty||"")+'" oninput="equipSet('+i+',\'qty\',this.value)"><input type="text" placeholder="位置／備註" value="'+esc(e.note||"")+'" oninput="equipSet('+i+',\'note\',this.value)"></div></div>';});h+='</div>';
+ h+='<div class="card"><label class="fl">綜合建議（有需求但無法改造事項）</label><textarea id="f_comprehensive" style="min-height:100px">'+esc(C.comprehensive)+'</textarea><label class="fl">案家簽名／備註</label><input type="text" id="f_familySignNote" placeholder="案家確認、簽名註記" value="'+esc(C.familySignNote)+'"></div>';
+ return h+navBtns();}
+function equipOn(i,v){C.equip[i]=C.equip[i]||{};C.equip[i].on=v;const r=document.getElementById("eq_"+i);if(r)r.className="row2"+(v?"":" hidden");}
+function equipSet(i,k,v){C.equip[i]=C.equip[i]||{};C.equip[i][k]=v;}
+
+function reportInner(c){const f=findingsOf(c);const cc={A:0,B:0,C:0};f.forEach(x=>cc[x.cat]++);let h='<div class="rep">';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:8px"><div style="font-weight:700;font-size:17px">居家失智友善環境訪視評估報告</div><img src="logo.png" style="height:30px"></div>';
+ h+='<div class="kv"><b>個案</b> '+esc(c.name||"—")+'　<b>評估日期</b> '+esc(c.visitDate)+'　<b>檢視員</b> '+esc(c.assessor||"—")+'</div>';
+ h+='<div class="kv"><b>基本</b> 性別 '+esc(c.sex||"—")+'／年齡 '+esc(c.age||"—")+'／CDR '+esc(c.cdr||"—")+'／'+esc([c.housingType,c.housingFloor?("("+c.housingFloor+"樓)"):"",c.ownership].filter(Boolean).join(" "))+'</div>';
+ if(c.address)h+='<div class="kv"><b>地址</b> '+esc(c.address)+'</div>';
+ h+='<div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><div class="badge red">A 最優先 '+cc.A+'</div><div class="badge amber">B '+cc.B+'</div><div class="badge" style="background:#E7F0F7;color:#4A7AA0">C 轉介 '+cc.C+'</div><div class="badge green">待改善共 '+f.length+'</div></div>';
+ h+='<h3>過去半年困難與需求</h3>';const ev=[];
+ if(c.ev_fall==="是")ev.push("曾跌倒："+((c.ev_fall_r||[]).concat(c.ev_fall_o?["其他:"+c.ev_fall_o]:[]).join("、")||"是"));
+ if(c.ev_toilet==="是")ev.push("來不及上廁所："+((c.ev_toilet_r||[]).join("、")||"是"));
+ if(c.ev_bpsd==="是")ev.push("BPSD："+(c.ev_bpsd_d||"是"));
+ if(c.ev_kitchen==="是")ev.push("廚房事件："+((c.ev_kitchen_r||[]).join("、")||"是"));
+ if(c.ev_other)ev.push("其他："+c.ev_other);
+ h+=ev.length?('<div class="muted">'+ev.map(esc).join("<br>")+'</div>'):'<div class="muted">無特別記錄</div>';
+ h+='<h3>環境檢視—待改善項目與改善建議</h3>';
+ if(!f.length)h+='<div class="muted">各空間均符合，無待改善項目。</div>';
+ SPACES.forEach(s=>{if(s.optional&&c.spaceSkip&&c.spaceSkip[s.key])return;const items=f.filter(x=>x.space===s.key);if(!items.length)return;
+   h+='<div style="font-weight:700;margin:10px 0 2px">'+esc(s.name)+'</div>';
+   items.forEach(x=>{const col=x.cat==="A"?"#D7503B":(x.cat==="C"?"#5B8DB8":"#E8833A");const tags=[];if(x.need)tags.push("有需求");if(x.fund==="經費不足")tags.push("經費不足");if(x.cat==="C")tags.push("建議轉介長照3.0輔具評估");
+     h+='<div class="f"><div class="n" style="background:'+col+'">'+x.lab[0]+'</div><div><div style="font-size:14px;font-weight:600">'+x.lab+". "+esc(x.txt)+'</div>'
+      +(tags.length?'<div class="muted" style="color:var(--orange-dk)">'+esc(tags.join("・"))+'</div>':'')
+      +(ADVICE[x.key]?'<div class="advice">改善建議：'+esc(ADVICE[x.key])+'</div>':'')
+      +(x.note?'<div class="muted">現場說明：'+esc(x.note)+'</div>':'')+'</div></div>';});});
+ const pk=Object.keys(c.photos||{}).filter(k=>(c.photos[k]||[]).length);
+ if(pk.length){h+='<h3>現場照片</h3>';pk.forEach(k=>{h+='<div class="muted" style="margin-top:6px">'+esc(SPACE_NAME[k])+'</div><div class="photos">'+c.photos[k].map(d=>'<div class="ph"><img src="'+d+'"></div>').join("")+'</div>';});}
+ const rc=Object.keys(c.reconstruct||{}).filter(k=>c.reconstruct[k]);
+ if(rc.length){h+='<h3>改造事項</h3>'+rc.map(k=>'<div class="kv"><b>'+esc(SPACE_NAME[k])+'</b> '+esc(c.reconstruct[k])+'</div>').join("");}
+ const eq=Object.keys(c.equip||{}).filter(i=>c.equip[i]&&c.equip[i].on);
+ if(eq.length){h+='<h3>建議改造器材</h3>'+eq.map(i=>{const e=c.equip[i];return'<div class="kv">· '+esc(EQUIP[i])+(e.qty?("　x"+esc(e.qty)):"")+(e.note?("　"+esc(e.note)):"")+'</div>';}).join("");}
+ if(c.comprehensive)h+='<h3>綜合建議</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.comprehensive)+'</div>';
+ h+='<h3>居家安全衛教提醒</h3><div class="edu">'+EDU.map(e=>"· "+e).join("<br>")+'</div>';
+ h+='<h3>資源連結</h3><div class="muted">各縣市長期照顧管理中心（撥 1966）／長照特約輔具・無障礙改善廠商（可代償墊付，只付自付額）／職能治療所・居家安全評估。<br>補助項目與額度以各縣市照管中心核定為準。</div>';
+ if(c.familySignNote)h+='<div class="kv" style="margin-top:12px"><b>案家簽名/備註</b> '+esc(c.familySignNote)+'</div>';
+ return h+'</div>';}
+function stepReport(){let h='<div class="card">'+reportInner(C)+'</div>';
+ h+='<div class="card"><label class="toggle"><input type="checkbox" id="mark_done" '+(C.status==="done"?"checked":"")+'> 標記為「已完成」</label></div>';
+ h+='<div class="sticky"><button class="btn sec" onclick="printReport()">列印</button><button class="btn sec" onclick="copyReport()">複製文字</button><button class="btn" id="saveBtn" onclick="doSave()">儲存至雲端</button></div>';
+ h+='<div id="savemsg" class="muted" style="text-align:center;margin-top:6px"></div>';return h;}
+function printReport(){document.getElementById("printRoot").innerHTML=reportInner(C);window.print();}
+async function copyReport(){const t=buildReportText(C);try{await navigator.clipboard.writeText(t);msg("已複製報告文字。");}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="8px";ta.style.left="8px";ta.style.width="90%";ta.style.height="50%";document.body.appendChild(ta);ta.select();msg("已選取報告文字，請長按複製。");ta.onblur=()=>ta.remove();}}
+async function doSave(){const dn=document.getElementById("mark_done");if(dn)C.status=dn.checked?"done":"draft";const b=document.getElementById("saveBtn");if(b){b.disabled=true;b.textContent="儲存中…";}const ok=await saveCase();if(b){b.disabled=false;b.textContent="儲存至雲端";}if(ok)msg("已儲存至雲端（個案："+(C.name||"未命名")+"）。");}
+function msg(t){const m=document.getElementById("savemsg");if(m)m.textContent=t;}
+
+// ═════════════ Excel 匯出 ═════════════
+async function exportExcel(){
+ if(!sb){alert("尚未連線雲端，無法匯出。");return;}
+ if(!window.XLSX){alert("匯出元件尚未載入，請稍候再試。");return;}
+ let rows;
+ const {data,error}=await sb.from(SUPA.table).select("data").order("updated_at",{ascending:false}).limit(5000);
+ if(error){alert("讀取失敗："+error.message);return;}
+ if(!data||!data.length){alert("目前沒有個案可匯出。");return;}
+ rows=data.map(r=>flatten(r.data)).filter(Boolean);
+ const ws=XLSX.utils.json_to_sheet(rows,{header:EXCEL_HEADERS()});
+ ws["!cols"]=EXCEL_HEADERS().map(h=>({wch:Math.max(10,Math.min(40,h.length*2+6))}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"個案評估");
+ XLSX.writeFile(wb,"居家訪視個案_"+todayROC().replace(/\//g,"")+".xlsx");
+}
+function EXCEL_HEADERS(){const h=["姓名","年齡","性別","個案來源","聯絡人","關係","聯絡電話","CDR","戶別","居住型態","樓層","所有權","地址","檢視員","評估日期","編號","狀態","待改善項數","曾跌倒","來不及如廁","BPSD","廚房事件","其他困難"];
+ SPACES.forEach(s=>s.items.forEach(([lab])=>h.push(s.short+lab)));
+ SPACES.forEach(s=>h.push("改造-"+s.short));h.push("綜合建議","報告全文");return h;}
+function flatten(d){if(!d)return null;const o={"姓名":d.name,"年齡":d.age,"性別":d.sex,"個案來源":d.source,"聯絡人":d.contactPerson,"關係":d.relation,"聯絡電話":d.contactPhone,"CDR":d.cdr,"戶別":d.household,"居住型態":d.housingType,"樓層":d.housingFloor,"所有權":d.ownership,"地址":d.address,"檢視員":d.assessor,"評估日期":d.visitDate,"編號":d.serial,"狀態":d.status==="done"?"已完成":"草稿","待改善項數":countFindings(d),
+  "曾跌倒":d.ev_fall==="是"?((d.ev_fall_r||[]).concat(d.ev_fall_o?["其他:"+d.ev_fall_o]:[]).join("、")||"是"):"否",
+  "來不及如廁":d.ev_toilet==="是"?((d.ev_toilet_r||[]).join("、")||"是"):"否",
+  "BPSD":d.ev_bpsd==="是"?(d.ev_bpsd_d||"是"):"否",
+  "廚房事件":d.ev_kitchen==="是"?((d.ev_kitchen_r||[]).join("、")||"是"):"否",
+  "其他困難":d.ev_other||""};
+ SPACES.forEach(s=>{const skip=s.optional&&d.spaceSkip&&d.spaceSkip[s.key];s.items.forEach(([lab])=>{if(skip){o[s.short+lab]="（無使用）";return;}const a=(d.assess||{})[s.key+"/"+lab]||{};o[s.short+lab]=[a.comply,a.need,a.fund,a.note].filter(Boolean).join("／");});});
+ SPACES.forEach(s=>o["改造-"+s.short]=(d.reconstruct&&d.reconstruct[s.key])||"");
+ o["綜合建議"]=d.comprehensive||"";o["報告全文"]=d.reportText||buildReportText(d);return o;}
+
+// 導覽
+function navBtns(){let h='<div class="sticky">';if(step>0)h+='<button class="btn sec" onclick="prevStep()">上一步</button>';h+=step<4?'<button class="btn" onclick="nextStep()">下一步：'+STEPS[step+1]+'</button>':'<button class="btn" onclick="goStep(4)">查看報告</button>';return h+'</div>';}
+function nextStep(){saveForm();if(step<4){step++;scrollTop();renderStep();bar();}}
+function prevStep(){saveForm();if(step>0){step--;scrollTop();renderStep();bar();}}
+function bar(){const b=document.querySelector(".steps");if(b)b.outerHTML=stepsBar();}
+function saveForm(){const v=id=>{const el=document.getElementById(id);return el?el.value:undefined;};
+ if(step===0)["name","age","sex","source","contactPerson","relation","contactPhone","cdr","household","housingType","housingFloor","ownership","address","assessor","visitDate","serial"].forEach(k=>{const x=v("f_"+k);if(x!==undefined)C[k]=x;});
+ else if(step===1){let x;x=v("f_ev_fall_o");if(x!==undefined)C.ev_fall_o=x;x=v("f_ev_bpsd_d");if(x!==undefined)C.ev_bpsd_d=x;x=v("f_ev_other");if(x!==undefined)C.ev_other=x;}
+ else if(step===3){SPACES.forEach(s=>{const x=v("rc_"+s.key);if(x!==undefined)C.reconstruct[s.key]=x;});let x=v("f_comprehensive");if(x!==undefined)C.comprehensive=x;x=v("f_familySignNote");if(x!==undefined)C.familySignNote=x;}}
+
+// 啟動
+(async function(){ initSupa();
+ if(sb && REQUIRE_LOGIN){
+   try{const {data}=await sb.auth.getSession();session=data.session;user=session?session.user:null;}catch(e){}
+   sb.auth.onAuthStateChange((_e,s)=>{session=s;user=s?s.user:null;if(user){loadCases().then(render);}else{cases=[];C=null;render();}});
+ }
+ if(sb && (user || !REQUIRE_LOGIN)) await loadCases();
+ ready=true; render();
+})();
+</script>
+</body>
+</html>
